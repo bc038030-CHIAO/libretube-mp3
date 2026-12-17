@@ -1,0 +1,31 @@
+name: Build LibreTube MP3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: kit
+      - uses: actions/checkout@v6
+        with:
+          repository: libre-tube/LibreTube
+          ref: fdaac35017df039df00f74571d5375d9e0d9c6e8
+          path: src
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 17
+          distribution: temurin
+      - name: Add MP3 export
+        working-directory: src
+        run: git apply --whitespace=nowarn ../kit/libretube-mp3.patch
+      - name: Build APK
+        working-directory: src
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LibreTube-MP3
+          path: src/app/build/outputs/apk/debug/*.apk
